@@ -26,6 +26,8 @@
     --tasktime: #FF5C39;   /* TaskTime's own brand accent */
     --nook: #F28FB0;       /* rose: warm like Nook's own palette, but clear of TaskTime's orange */
     --orbit: #C3A6FF;
+    --apexpunk: #4FD1C5;   /* teal: a Discord bot, kept clear of Ironlog's blue */
+    --finance: #F5C26B;    /* gold: money */
 
     --display: "Bricolage Grotesque", system-ui, sans-serif;
     --body: "Figtree", system-ui, sans-serif;
@@ -174,7 +176,7 @@
   <section>
     <p class="eyebrow">jirapat.dev</p>
     <h1>Pat's little <span class="sun-word">solar system</span></h1>
-    <p class="intro">Five apps I built and use every day. Pick a planet for a peek inside.</p>
+    <p class="intro">Seven apps I built and use every day. Pick a planet for a peek inside.</p>
 
     <ul class="apps" id="apps"></ul>
 
@@ -214,8 +216,21 @@
   // `commits` decides planet size. Update these numbers whenever you like.
   // `shots` are screenshots taken from a demo copy with made-up data (in /shots).
   const APPS = [
+    { id: "apexpunk", name: "Apexpunk", url: "https://github.com/jirapat22/torn-faction-bot", linkText: "code on GitHub ↗",
+      what: "Discord bot that helps run my game faction.",  born: "25/01/2026", commits: 266,
+      blurb: "A Discord bot for my 35-member Torn faction. It posts war and chain updates, predicts when enemy players land from flights, and flags inactive members each morning. Ten background jobs run 24/7, with a watchdog that restarts any that stop.",
+      stack: "Python · discord.py · Torn API · JSON storage",
+      shots: [["apexpunk-1-war", "Chain timer and enemy flight landing windows in the war room"],
+              ["apexpunk-2-inactivity", "The daily check flagging inactive members"]] },
+    { id: "finance",  name: "Finance",  url: "https://finance.jirapat.dev",
+      what: "Budget: every pay split into envelopes.",      born: "17/02/2026", commits: 126,
+      blurb: "My budget. Bank transactions arrive on their own through Akahu, each pay is split into envelopes, and spending gets sorted by my rules. For a shop it has never seen, a local AI suggests an envelope and I confirm it with one tap.",
+      stack: "Python · FastAPI · React · SQLite · Akahu API",
+      shots: [["finance-dashboard", "Dashboard: days to next pay, what's left, what to watch"],
+              ["finance-budget", "This pay split into envelopes: plan, spent, left"],
+              ["finance-transactions", "Transactions, with two AI guesses waiting for a tick"]] },
     { id: "ironlog",  name: "Ironlog",  url: "https://ironlog.jirapat.dev",
-      what: "Gym log: sets, PRs and programs.",            born: "21/04/2026", commits: 323,
+      what: "Gym log: sets, PRs and programs.",            born: "21/04/2026", commits: 325,
 
       blurb: "A gym tracker for my phone. Log sets with sweaty thumbs, follow a Push / Pull / Legs plan, and watch strength and bodyweight trend over time. It keeps working offline in the gym basement.",
       stack: "Node · Express · SQLite · installable web app (PWA)",
@@ -223,27 +238,27 @@
               ["ironlog-2-progress", "Bodyweight chart trending down over eight weeks"],
               ["ironlog-3-history", "Workout history with sets and total volume"]] },
     { id: "tasktime", name: "TaskTime", url: "https://tasktime.jirapat.dev",
-      what: "Tasks woven into my Google Calendar.",        born: "27/04/2026", commits: 164,
+      what: "Tasks woven into my Google Calendar.",        born: "27/04/2026", commits: 169,
       blurb: "My to-do list and my calendar in one place. Tasks get real time slots on a week grid, lists keep the loose ends, and it adds travel time before anything with a location.",
       stack: "Next.js · Prisma · Postgres · Google Calendar API",
       shots: [["tasktime-2-week", "Week grid with tasks scheduled as time blocks"],
               ["tasktime-3-lists", "Checklists grouped into Work, Side projects and Home"]] },
     { id: "plated",   name: "Plated",   url: "https://plated.jirapat.dev",
-      what: "Food diary: meals, macros and weigh-ins.",    born: "10/05/2026", commits: 340,
+      what: "Food diary: meals, macros and weigh-ins.",    born: "10/05/2026", commits: 346,
       blurb: "A food diary built on New Zealand's food database (about 4,800 foods). It tracks calories and macros, and checks whether a cut is actually working from real weigh-ins, not guesses.",
       stack: "Node · Express · SQLite · installable web app (PWA)",
       shots: [["plated-1-today", "Today's calorie ring and macro bars"],
               ["plated-2-trends", "Trends card saying the cut is on track"],
               ["plated-3-history", "A past day's meals and totals"]] },
     { id: "nook",     name: "Nook",     url: "https://nook.jirapat.dev",
-      what: "Journal: talk or type, it spots the patterns.", born: "25/05/2026", commits: 134,
+      what: "Journal: talk or type, it spots the patterns.", born: "25/05/2026", commits: 146,
       blurb: "A private journal I can talk to. I speak or type about my day, and it picks out moods, activities and the people I mention, then shows streaks and mood trends over time.",
       stack: "Node · Express · Postgres · Groq AI · installable web app (PWA)",
       shots: [["nook-1-home", "Home screen with a writing streak and recent days"],
               ["nook-2-insights", "Insights with mood trends over a week"],
               ["nook-3-people", "People mentioned in the journal, grouped by relationship"]] },
     { id: "orbit",    name: "Orbit",    url: "https://orbit.jirapat.dev",
-      what: "My life as a galaxy: people, projects, goals.", born: "30/05/2026", commits: 95,
+      what: "My life as a galaxy: people, projects, goals.", born: "30/05/2026", commits: 98,
       blurb: "My life map. I'm the sun; projects, goals, interests and people orbit around me, and my other apps report into it, so it doubles as their dashboard.",
       stack: "Next.js · Postgres + pgvector · Canvas · Gemini",
       shots: [["orbit-1-galaxy", "The galaxy view with planets and moons around the sun"],
@@ -395,6 +410,7 @@
     $("pv-blurb").textContent = app.blurb;
     $("pv-stack").textContent = app.stack;
     $("pv-real").href = app.url;
+    $("pv-real").textContent = app.linkText || "open app ↗";   // the bot has no site, so it links to its code
     $("pv-strip").replaceChildren(...app.shots.map(([file, alt]) => {
       const img = document.createElement("img");
       img.src = `shots/${file}.webp`;
