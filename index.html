@@ -83,7 +83,13 @@
   .orrery .planet.active text { opacity: 1; }
   .orrery .planet .halo { fill: none; stroke: currentColor; stroke-width: 1.5; opacity: 0; transition: opacity .2s; }
   .orrery .planet.active .halo { opacity: .8; }
-  .orrery .sun-label { font: 800 15px var(--display); fill: var(--night); letter-spacing: .04em; }
+  .orrery .sun-label { font: 800 15px var(--display); fill: var(--night); letter-spacing: .04em; pointer-events: none; }
+  .orrery .sun-link { cursor: pointer; outline: none; }
+  .orrery .sun-ring { fill: none; stroke: var(--sun); stroke-width: 1.5; opacity: 0; transition: opacity .2s; }
+  .orrery .sun-link:hover .sun-ring, .orrery .sun-link:focus-visible .sun-ring { opacity: .8; }
+  .legend a { color: var(--sun); }
+  .preview .server { padding: 4px 24px 8px; }
+  @media (max-width: 600px) { .preview .server { padding: 4px 16px 8px; } }
 
   /* ── Right column: heading + app list ───────────────────────── */
   .eyebrow { font: 500 12px var(--mono); color: var(--dim); letter-spacing: .08em; margin: 0 0 12px; }
@@ -244,7 +250,8 @@
 
     <p class="legend">
       Closer to the sun = born earlier.<br>
-      Bigger planet = more commits.
+      Bigger planet = more commits.<br>
+      <a href="#server">Click the sun</a> to see how it all runs.
     </p>
   </section>
 
@@ -258,28 +265,10 @@
           and the budget that runs my own money.</p>
         <p>I build with <a href="https://claude.com/claude-code">Claude Code</a>, an AI coding assistant. I decide what to build,
           direct the design and test every change; Claude writes most of the code. Automated tests are how I check its work.</p>
+        <p>I also run them all myself, on a home server (<a href="#server">click the sun ☀️</a> to see how).</p>
       </div>
       <dl class="stats" id="stats"></dl>
     </div>
-  </section>
-
-  <!-- How it runs: the home server behind every app, as a simple left-to-right diagram -->
-  <section class="block" id="how-it-runs">
-    <h2>How it runs</h2>
-    <p class="sub">Every app runs on a Mac mini at home, not on a paid cloud host.</p>
-    <div class="flow" role="img" aria-label="Visitors reach Cloudflare, which sends them through a private tunnel to the Mac mini at home, where the apps run in Docker">
-      <div class="node"><b>You</b><span>any browser or Discord</span></div>
-      <div class="arrow" aria-hidden="true">→</div>
-      <div class="node"><b>Cloudflare</b><span>HTTPS + a private tunnel, so no ports are open at home</span></div>
-      <div class="arrow" aria-hidden="true">→</div>
-      <div class="node home"><b>Mac mini at home</b><span>Docker: 8 apps and bots · PostgreSQL · local AI (Ollama)</span></div>
-    </div>
-    <ul class="facts">
-      <li><b>Backups</b> every night: to an external drive, plus an off-site copy in Google Drive.</li>
-      <li><b>Monitoring</b>: a health dashboard for the server, plus outside uptime checks that alert me.</li>
-      <li><b>Deploys</b>: push to GitHub, then one script pulls, rebuilds and restarts whatever changed.</li>
-      <li><b>AI with a backup</b>: if the cloud AI is down, a model running on the Mac takes over.</li>
-    </ul>
   </section>
 
   <footer>Made in Auckland · <a href="mailto:jirapat.pp22@gmail.com">jirapat.pp22@gmail.com</a> · <a href="https://github.com/jirapat22">github.com/jirapat22</a></footer>
@@ -300,11 +289,29 @@
   <p class="stack" id="pv-stack"></p>
   <p class="proof" id="pv-proof"></p>
   <div class="strip" id="pv-strip"></div>
+  <div class="server" id="pv-server" hidden></div>
   <div class="foot">
-    <span>Screenshots use made-up sample data.</span>
+    <span id="pv-note">Screenshots use made-up sample data.</span>
     <span class="links" id="pv-links"></span>
   </div>
 </dialog>
+
+<!-- What the sun's preview shows: the home server behind every app (copied in by showServer) -->
+<template id="server-tpl">
+    <div class="flow" role="img" aria-label="Visitors reach Cloudflare, which sends them through a private tunnel to the Mac mini at home, where the apps run in Docker">
+      <div class="node"><b>You</b><span>any browser or Discord</span></div>
+      <div class="arrow" aria-hidden="true">→</div>
+      <div class="node"><b>Cloudflare</b><span>HTTPS + a private tunnel, so no ports are open at home</span></div>
+      <div class="arrow" aria-hidden="true">→</div>
+      <div class="node home"><b>Mac mini at home</b><span>Docker: 8 apps and bots · PostgreSQL · local AI (Ollama)</span></div>
+    </div>
+    <ul class="facts">
+      <li><b>Backups</b> every night: to an external drive, plus an off-site copy in Google Drive.</li>
+      <li><b>Monitoring</b>: a health dashboard for the server, plus outside uptime checks that alert me.</li>
+      <li><b>Deploys</b>: push to GitHub, then one script pulls, rebuilds and restarts whatever changed.</li>
+      <li><b>AI with a backup</b>: if the cloud AI is down, a model running on the Mac takes over.</li>
+    </ul>
+</template>
 
 <script>
   // ── The apps ────────────────────────────────────────────────────
@@ -427,7 +434,11 @@
   const sunText = el("text", { class: "sun-label", "text-anchor": "middle", y: 5 });
   sunText.textContent = "PAT";
   svg.insertBefore(sunGlow, defs.nextSibling);
-  svg.append(sun, sunText);
+  // The sun is me, and it's also where every app lives: clicking it opens the home server preview.
+  const sunLink = el("a", { class: "sun-link", href: "#server" });
+  sunLink.setAttribute("aria-label", "How it all runs: the home server");
+  sunLink.append(el("circle", { class: "sun-ring", r: 48 }), sun, sunText);
+  svg.append(sunLink);
   // Keep planets drawn above the sun's glow but rings below everything.
   planets.forEach(p => svg.append(p.link));
 
@@ -514,7 +525,29 @@
   const dlg = document.getElementById("preview");
   const $ = id => document.getElementById(id);
 
+  // The sun's preview: same panel, but a diagram instead of screenshots.
+  const SERVER = {
+    name: "The home server",
+    what: "Where every app on this page lives.",
+    blurb: "Everything runs on a Mac mini at home, not on a paid cloud host. I set it up and look after it myself: deploys, backups, monitoring and fixing things when they break.",
+    stack: "Mac mini M1 · Docker Compose · Cloudflare Tunnel · PostgreSQL · Ollama (local AI)",
+  };
+  function showServer() {
+    dlg.style.setProperty("--c", colour("sun"));
+    for (const k of ["name", "what", "blurb", "stack"]) $("pv-" + k).textContent = SERVER[k];
+    $("pv-proof").textContent = "";
+    $("pv-strip").hidden = true;
+    $("pv-note").hidden = true;
+    $("pv-links").innerHTML = "";
+    $("pv-server").replaceChildren(document.getElementById("server-tpl").content.cloneNode(true));
+    $("pv-server").hidden = false;
+    if (!dlg.open) dlg.showModal();
+  }
+
   function showPreview(app) {
+    $("pv-server").hidden = true;      // undo showServer(), in case the sun was opened first
+    $("pv-strip").hidden = false;
+    $("pv-note").hidden = false;
     dlg.style.setProperty("--c", colour(app.id));
     $("pv-name").textContent = app.name;
     $("pv-what").textContent = app.what;
@@ -541,7 +574,8 @@
 
   function syncToHash() {
     const app = APPS.find(a => "#" + a.id === location.hash);
-    if (app) showPreview(app);
+    if (location.hash === "#server") showServer();
+    else if (app) showPreview(app);
     else if (dlg.open) dlg.close();
   }
   window.addEventListener("hashchange", syncToHash);
